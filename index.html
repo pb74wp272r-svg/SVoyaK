@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>SVoyaK — как хорошо ты меня знаешь</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #080d18;
+    --panel: #111a2b;
+    --gold: #f3c969;
+    --text: #f4f6fb;
+    --muted: #8d9bb2;
+    --green: #42c98a;
+    --red: #ef6472;
+    --border: rgba(255,255,255,.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 50% -20%, #1c3153 0%, transparent 55%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.app {
+    max-width: 1500px;
+    margin: auto;
+    padding: 28px;
+}
+
+/* HEADER */
+
+.header {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 35px;
+    min-height: 110px;
+}
+
+.header > div:first-child {
+    text-align: center;
+}
+
+.logo {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: 9px;
+    text-align: center;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+.header-buttons {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 10px;
+}
+
+.secondary-btn {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: rgba(255,255,255,.04);
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.secondary-btn:hover {
+    background: rgba(255,255,255,.1);
+}
+
+/* SCORE */
+
+.score-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: linear-gradient(120deg, #172740, #111b2d);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 26px;
+    margin-bottom: 24px;
+}
+
+.score-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.score {
+    font-size: 38px;
+    font-weight: 800;
+    margin-top: 3px;
+}
+
+.score small {
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.progress-box {
+    text-align: right;
+}
+
+.progress-number {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--gold);
+}
+
+.progress-track {
+    width: 190px;
+    height: 6px;
+    background: rgba(255,255,255,.09);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 9px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+    transition: width .3s;
+}
+
+/* GAME BOARD */
+
+.board-wrap {
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+.board {
+    min-width: 850px;
+    display: grid;
+    grid-template-columns: 220px repeat(5, 1fr);
+    gap: 9px;
+}
+
+.points-heading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 800;
+    min-height: 45px;
+}
+
+.category {
+    background: linear-gradient(145deg, #192a43, #111c2f);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    min-height: 76px;
+    padding: 13px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.cell {
+    min-height: 76px;
+    border: 1px solid rgba(243,201,105,.13);
+    background: linear-gradient(145deg, #192b45, #142137);
+    color: var(--gold);
+    border-radius: 13px;
+    font-size: 23px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.cell:not(:disabled):hover {
+    background: #223653;
+    border-color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.cell:disabled {
+    opacity: .28;
+    cursor: default;
+    color: #647087;
+    background: #101827;
+    border-color: var(--border);
+}
+
+.footer {
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+/* MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(3,7,14,.86);
+    backdrop-filter: blur(12px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 650px;
+    background: linear-gradient(145deg, #1a2a43, #101a2b);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 25px 100px rgba(0,0,0,.5);
+}
+
+.modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.modal-category {
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.modal-points {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.question {
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin: 35px 0;
+    min-height: 90px;
+}
+
+.answer {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    color: #d7e1ef;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.answer.visible {
+    display: block;
+}
+
+.answer strong {
+    color: var(--gold);
+}
+
+.show-answer {
+    width: 100%;
+    padding: 14px;
+    background: rgba(243,201,105,.12);
+    border: 1px solid rgba(243,201,105,.3);
+    color: var(--gold);
+    border-radius: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.result-buttons {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.result-buttons.visible {
+    display: grid;
+}
+
+.result-btn {
+    padding: 15px 10px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.correct {
+    background: var(--green);
+    color: #061b12;
+}
+
+.wrong {
+    background: var(--red);
+    color: #25080c;
+}
+
+.skip {
+    width: 100%;
+    padding: 13px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 12px;
+}
+
+.close-modal {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+}
+
+/* END SCREEN */
+
+.end-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+}
+
+.end-screen.active {
+    display: block;
+}
+
+.end-screen h2 {
+    font-size: 30px;
+}
+
+.end-score {
+    color: var(--gold);
+    font-size: 48px;
+    font-weight: 800;
+    margin: 20px 0;
+}
+
+.restart-btn {
+    background: var(--gold);
+    color: #172033;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 12px;
+    font-weight: 800;
+}
+
+/* MOBILE */
+
+@media(max-width: 650px) {
+    .app {
+        padding: 17px 13px;
+    }
+
+    .header {
+        min-height: 110px;
+        justify-content: center;
+        margin-bottom: 25px;
+    }
+
+    .logo {
+        font-size: 38px;
+        letter-spacing: 6px;
+    }
+
+    .subtitle {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .header-buttons {
+        position: static;
+        transform: none;
+        justify-content: center;
+        margin-top: 14px;
+    }
+
+    .secondary-btn {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .header {
+        flex-direction: column;
+    }
+
+    .score-panel {
+        padding: 17px;
+    }
+
+    .score {
+        font-size: 30px;
+    }
+
+    .progress-track {
+        width: 110px;
+    }
+
+    .category {
+        font-size: 15px;
+    }
+
+    .modal-card {
+        padding: 23px;
+    }
+
+    .question {
+        font-size: 21px;
+        margin: 27px 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="header">
+    <div>
+        <div class="logo">SV<span>O</span>YAK</div>
+        <div class="subtitle">НАСKОЛЬКО ХОРОШО ТЫ МЕНЯ ЗНАЕШЬ?</div>
+    </div>
+
+    <div class="header-buttons">
+        <button class="secondary-btn" onclick="toggleFullscreen()">⛶ Экран</button>
+        <button class="secondary-btn" onclick="resetGame()">↻ Сброс</button>
+    </div>
+</header>
+
+<section class="score-panel">
+    <div>
+        <div class="score-label">СЧЁТ</div>
+        <div class="score" id="score">0 <small>баллов</small></div>
+    </div>
+
+    <div class="progress-box">
+        <div class="score-label">Прогресс игры</div>
+        <div class="progress-number" id="progress">0 / 30</div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+</section>
+
+<main id="gameArea">
+    <div class="board-wrap">
+        <div class="board" id="board"></div>
+    </div>
+</main>
+
+<section class="end-screen" id="endScreen">
+    <h2>Игра окончена!</h2>
+    <p>Все вопросы пройдены.</p>
+    <div class="end-score" id="finalScore">0</div>
+    <p id="finalMessage"></p>
+    <button class="restart-btn" onclick="resetGame()">Сыграть заново</button>
+</section>
+
+<div class="footer">SVoyaK · SPECIAL EDITION</div>
+
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-card">
+
+        <div class="modal-top">
+            <div class="modal-category" id="modalCategory"></div>
+            <div class="modal-points" id="modalPoints"></div>
+        </div>
+
+        <div class="question" id="question"></div>
+
+        <div class="answer" id="answer">
+            <strong>Правильный ответ:</strong>
+            <div id="answerText"></div>
+        </div>
+
+        <button class="show-answer" id="showAnswer" onclick="revealAnswer()">
+            Показать ответ
+        </button>
+
+        <div class="result-buttons" id="resultButtons">
+            <button class="result-btn correct" onclick="finishQuestion('correct')">
+                ✓ Правильно
+            </button>
+            <button class="result-btn wrong" onclick="finishQuestion('wrong')">
+                ✕ Ошибка
+            </button>
+        </div>
+
+        <button class="skip" onclick="finishQuestion('skip')">
+            Пропустить без баллов
+        </button>
+
+        <button class="close-modal" onclick="closeModal()">
+            Закрыть вопрос
+        </button>
+
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = "svoyak_final_v1";
+
+const points = [100, 200, 300, 400, 500];
+
+const categories = [
+    "МОЯ ВОЛНА",
+    "ПОД ПОПКОРН",
+    "БИОГРАФИЯ",
+    "СТРАХ КОЛЕНА",
+    "ЛЮБОВНЫЕ СТРАСТИ",
+    "ЗВЕЗДНЫЕ ИСТОРИИ"
+];
+
+const questions = categories.map(category => ({
+    name: category,
+    items: points.map(value => ({
+        points: value,
+        question: "Вопрос на " + value + " баллов. Скоро здесь появится настоящее задание!",
+        answer: "Правильный ответ будет добавлен позже."
+    }))
+}));
+
+let score = 0;
+let used = [];
+let current = null;
+
+function saveGame() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        score,
+        used
+    }));
+}
+
+function loadGame() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+        if (
+            saved &&
+            typeof saved.score === "number" &&
+            Array.isArray(saved.used)
+        ) {
+            score = saved.score;
+            used = saved.used.filter(id =>
+                typeof id === "string" && /^\d-\d$/.test(id)
+            );
+        }
+    } catch (e) {
+        score = 0;
+        used = [];
+    }
+}
+
+function renderBoard() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+
+    const corner = document.createElement("div");
+    corner.className = "points-heading";
+    corner.textContent = "КАТЕГОРИИ";
+    board.appendChild(corner);
+
+    points.forEach(value => {
+        const heading = document.createElement("div");
+        heading.className = "points-heading";
+        heading.textContent = value;
+        board.appendChild(heading);
+    });
+
+    questions.forEach((category, categoryIndex) => {
+        const title = document.createElement("div");
+        title.className = "category";
+        title.textContent = category.name;
+        board.appendChild(title);
+
+        category.items.forEach((item, questionIndex) => {
+            const id = categoryIndex + "-" + questionIndex;
+            const button = document.createElement("button");
+
+            button.className = "cell";
+            button.textContent = item.points;
+            button.disabled = used.includes(id);
+            button.onclick = () =>
+                openQuestion(categoryIndex, questionIndex);
+
+            board.appendChild(button);
+        });
+    });
+
+    updateStats();
+}
+
+function updateStats() {
+    document.getElementById("score").innerHTML =
+        score + ' <small>баллов</small>';
+
+    document.getElementById("progress").textContent =
+        used.length + " / 30";
+
+    document.getElementById("progressFill").style.width =
+        (used.length / 30 * 100) + "%";
+
+    if (used.length === 30) {
+        document.getElementById("gameArea").style.display = "none";
+        document.getElementById("endScreen").classList.add("active");
+
+        document.getElementById("finalScore").textContent =
+            score + " баллов";
+
+        document.getElementById("finalMessage").textContent =
+            score > 0
+                ? "Катя отлично знает Женю!"
+                : score === 0
+                ? "Ничья! Самое время обсудить ответы."
+                : "Кажется, Жене ещё есть что рассказать!";
+    }
+}
+
+function openQuestion(categoryIndex, questionIndex) {
+    const item = questions[categoryIndex].items[questionIndex];
+    const id = categoryIndex + "-" + questionIndex;
+
+    if (used.includes(id)) return;
+
+    current = {
+        id,
+        points: item.points
+    };
+
+    document.getElementById("modalCategory").textContent =
+        questions[categoryIndex].name;
+
+    document.getElementById("modalPoints").textContent =
+        item.points + " БАЛЛОВ";
+
+    document.getElementById("question").textContent =
+        item.question;
+
+    document.getElementById("answerText").textContent =
+        item.answer;
+
+    document.getElementById("answer").classList.remove("visible");
+    document.getElementById("resultButtons").classList.remove("visible");
+    document.getElementById("showAnswer").style.display = "block";
+
+    document.getElementById("modal").classList.add("active");
+}
+
+function revealAnswer() {
+    document.getElementById("answer").classList.add("visible");
+    document.getElementById("resultButtons").classList.add("visible");
+    document.getElementById("showAnswer").style.display = "none";
+}
+
+function finishQuestion(result) {
+    if (!current) return;
+
+    if (result === "correct") {
+        score += current.points;
+    } else if (result === "wrong") {
+        score -= current.points;
+    }
+
+    used.push(current.id);
+
+    saveGame();
+    closeModal();
+    renderBoard();
+
+    current = null;
+}
+
+function closeModal() {
+    document.getElementById("modal").classList.remove("active");
+}
+
+function resetGame() {
+    if (!confirm("Точно начать игру заново? Счёт и прогресс обнулятся.")) {
+        return;
+    }
+
+    score = 0;
+    used = [];
+    current = null;
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    document.getElementById("gameArea").style.display = "block";
+    document.getElementById("endScreen").classList.remove("active");
+
+    closeModal();
+    renderBoard();
+}
+
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+    } else {
+        document.exitFullscreen?.();
+    }
+}
+
+loadGame();
+renderBoard();
+</script>
+
+</body>
+</html>
